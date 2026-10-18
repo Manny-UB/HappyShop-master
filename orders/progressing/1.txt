@@ -1,0 +1,10 @@
+Order ID: 1 
+State: PROGRESSING
+OrderedDateTime: 2026-10-17 12:14:50 
+ProgressingDateTime: 2026-10-17 12:14:59
+CollectedDateTime: 
+Items:
+ 0001    40 inch TV         ( 1) £ 269.00
+--------------------------------------------
+ Total                               £ 269.00
+
