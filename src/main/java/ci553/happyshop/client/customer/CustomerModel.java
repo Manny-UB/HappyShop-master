@@ -48,9 +48,12 @@ public class CustomerModel {
     //SELECT productID, description, image, unitPrice,inStock quantity
     void search(){
         String productId = cusView.tfId.getText().trim();
-        if(!productId.isEmpty()){
+        String keyword = cusView.tfKeyword.getText().trim();
+        // Added for flexible search options
+
+        if(!productId.isEmpty()) {
             searchResult = databaseRW.searchProductById(productId); //search database
-            if(searchResult != null && searchResult.getStockQuantity()>0){
+            if (searchResult != null && searchResult.getStockQuantity() > 0) {
                 double unitPrice = searchResult.getUnitPrice();
                 String description = searchResult.getProductDescription();
                 int stock = searchResult.getStockQuantity();
@@ -59,11 +62,41 @@ public class CustomerModel {
                 String quantityInfo = stock < 100 ? String.format("\n%d units left.", stock) : "";
                 searchResultProductText = baseInfo + quantityInfo;
                 System.out.println(searchResultProductText);
-            }
-            else{
-                searchResult =null;
+            } else {
+                searchResult = null;
                 searchResultProductText = "No Product was found with ID " + productId;
                 System.out.println("No Product was found with ID " + productId);
+            }
+        }else if(!keyword.isEmpty()) {
+            ArrayList<Product> matches = databaseRW.searchProductByKeyword(keyword);
+            // Falls back to keyword search if ID is empty but a keyword is provided
+            ArrayList<Product> availableMatches = new ArrayList<>();
+            for (Product p : matches) {
+                if (p.getStockQuantity() > 0) {
+                    availableMatches.add(p);
+                }
+            }
+
+            if (!availableMatches.isEmpty()) {
+                searchResult = availableMatches.get(0);
+                // Pick the first match to show its image and details
+                double unitPrice = searchResult.getUnitPrice();
+                String description = searchResult.getProductDescription();
+                int stock = searchResult.getStockQuantity();
+
+                String baseInfo = String.format("Product_Id: %s\n%s,\nPrice: £%.2f", searchResult.getProductId(), description, unitPrice);
+                String quantityInfo = stock < 100 ? String.format("\n%d units left.", stock) : "";
+
+                if (availableMatches.size() > 1) {
+                    searchResultProductText = baseInfo + quantityInfo + "\n(Note: " + availableMatches.size() + " matches found for '" + keyword + "')";
+                } else {
+                    searchResultProductText = baseInfo + quantityInfo;
+                }
+                System.out.println(searchResultProductText);
+            }else{
+                searchResult = null;
+                searchResultProductText = "No products found matching keyword: " + keyword;
+                System.out.println("No products found for keyword: " + keyword);
             }
         }else{
             searchResult =null;
