@@ -129,21 +129,34 @@ public class CustomerView  {
 
         taTrolley = new TextArea();
         taTrolley.setEditable(false);
-        taTrolley.setPrefSize(WIDTH/2, HEIGHT-50);
+        taTrolley.setPrefSize(WIDTH/2, HEIGHT-150);
+        // Changed from -50 to -150
 
         Button btnCancel = new Button("Cancel");
+        btnCancel.setMaxWidth(Double.MAX_VALUE);
+        // Making button stretch
         btnCancel.setOnAction(this::buttonClicked);
         btnCancel.setStyle(UIStyle.buttonStyle);
 
         Button btnCheckout = new Button("Check Out");
+        btnCheckout.setMaxWidth(Double.MAX_VALUE);
         btnCheckout.setOnAction(this::buttonClicked);
         btnCheckout.setStyle(UIStyle.buttonStyle);
 
-        HBox hbBtns = new HBox(10, btnCancel,btnCheckout);
-        hbBtns.setStyle("-fx-padding: 15px;");
+        // New button for order history
+        Button btnHistory = new Button("Order History");
+        btnHistory.setMaxWidth(Double.MAX_VALUE);
+        btnHistory.setOnAction(this::buttonClicked);
+        btnHistory.setStyle(UIStyle.buttonStyle);
+
+        VBox hbBtns = new VBox(8, btnCancel,btnCheckout, btnHistory);
+        // Changed from 10 to 8
+        hbBtns.setStyle("-fx-padding: 10px;");
+        // Changed from 15px to 10px
         hbBtns.setAlignment(Pos.CENTER);
 
-        vbTrolleyPage = new VBox(15, laPageTitle, taTrolley, hbBtns);
+        vbTrolleyPage = new VBox(10, laPageTitle, taTrolley, hbBtns);
+        // Changed from 15 to 10
         vbTrolleyPage.setPrefWidth(COLUMN_WIDTH);
         vbTrolleyPage.setAlignment(Pos.TOP_CENTER);
         vbTrolleyPage.setStyle("-fx-padding: 15px;");
@@ -179,6 +192,9 @@ public class CustomerView  {
         }
         if(action.equals("OK & Close")){
             showTrolleyOrReceiptPage(vbTrolleyPage);
+        }
+        if(action.equals("Order History")) {
+            // Triggers the new history method
         }
         cusController.doAction(action);
     }

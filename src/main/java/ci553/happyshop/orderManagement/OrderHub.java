@@ -67,6 +67,8 @@ public class OrderHub  {
      */
     private ArrayList<OrderDashboard> orderDashboardList = new ArrayList<>();
     private ArrayList<PickerModel> pickerModelList = new ArrayList<>();
+    private ArrayList<Order> orderHistory = new ArrayList<>();
+    // Adding a history list. Referenced from an ATM assignment
 
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
     // used by removeCollectedOrder() method to Removes collected orders
@@ -87,6 +89,9 @@ public class OrderHub  {
         String orderedDateTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
         //make an Order Object: id, Ordered_state, orderedDateTime, and productsList(trolley)
         Order theOrder = new Order(orderId,OrderState.ORDERED,orderedDateTime,trolley);
+
+        orderHistory.add(theOrder);
+        // Save to our history list
 
         //write order details to file for the orderId in orderedPath (ie. orders/ordered)
         String orderDetail = theOrder.orderDetails();
@@ -265,6 +270,10 @@ public class OrderHub  {
 
     public TreeMap<Integer,OrderState> getOrderMap(){
         return orderMap;
+    }
+
+    public ArrayList<Order> getOrderHistory() {
+        return orderHistory;
     }
 
 }

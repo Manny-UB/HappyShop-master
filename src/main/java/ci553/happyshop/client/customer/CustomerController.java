@@ -44,6 +44,10 @@ public class CustomerController {
             case "OK & Close":
                 cusModel.closeReceipt();
                 break;
+            case "Order History":
+                cusModel.showOrderHistory();
+                break;
+            // New case for order history
         }
     }
 }

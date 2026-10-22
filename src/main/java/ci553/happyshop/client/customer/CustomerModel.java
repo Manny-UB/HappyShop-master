@@ -123,6 +123,27 @@ public class CustomerModel {
         updateView();
     }
 
+    void showOrderHistory() {
+        OrderHub orderHub = OrderHub.getOrderHub();
+        ArrayList<Order> history = orderHub.getOrderHistory();
+
+        if (history.isEmpty()) {
+            receiptContentsText = "ORDER HISTORY:\n\nNo orders have been placed yet during this session.";
+        } else {
+            StringBuilder sb = new StringBuilder("PAST ORDER HISTORY:\n\n");
+            for (Order o : history) {
+                sb.append(String.format("Order ID: %d\nDate/Time: %s\n%s\n-----------------------------------\n",
+                        o.getOrderId(),
+                        o.getOrderedDateTime(),
+                        ProductListFormatter.buildString(o.getProductList())
+                ));
+            }
+            receiptContentsText = sb.toString();
+        }
+        updateView();
+        // Automatically switches the view to the receipt page and displays the text
+    }
+
     public void checkOut()  {
         if(!trolley.getProducts().isEmpty()){
             // Group the products in the trolley by productId to optimize stock checking
