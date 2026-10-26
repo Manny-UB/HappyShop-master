@@ -59,7 +59,24 @@ public class Trolley {
      * }
      */
     public void addProduct(Product product) {
-        products.add(product); // product is appended to the end of the trolley
+        boolean exists = false;
+
+        for (Product p : products) {
+            // We're checking if the product is already in the trolley
+            if (p.getProductId().equals(product.getProductId())) {
+                p.setOrderedQuantity(p.getOrderedQuantity() + product.getOrderedQuantity());
+                exists = true;
+                break;
+            }
+        }
+
+        if (!exists) {
+            products.add(product);
+            // If it's a new product, then we add it to the list
+        }
+
+        java.util.Collections.sort(products);
+        // This just sorts the products
     }
 
     public ArrayList<Product> getProducts() {
