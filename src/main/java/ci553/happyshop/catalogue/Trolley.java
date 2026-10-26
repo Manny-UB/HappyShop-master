@@ -64,16 +64,24 @@ public class Trolley {
         for (Product p : products) {
             // We're checking if the product is already in the trolley
             if (p.getProductId().equals(product.getProductId())) {
-                p.setOrderedQuantity(p.getOrderedQuantity() + product.getOrderedQuantity());
+                p.setOrderedQuantity(p.getOrderedQuantity() + 1);
                 exists = true;
                 break;
             }
         }
 
         if (!exists) {
-            products.add(product);
-            // If it's a new product, then we add it to the list
-        }
+            Product newEntry = new Product(
+                    product.getProductId(),
+                    product.getProductDescription(),
+                    product.getProductImageName(),
+                    product.getUnitPrice(),
+                    1,
+                    product.getStockQuantity()
+                );
+                products.add(newEntry);
+                // If it's a new product, then it adds a fresh entry with an initial quantity of 1
+            }
 
         java.util.Collections.sort(products);
         // This just sorts the products
