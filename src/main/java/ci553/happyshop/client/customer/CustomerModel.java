@@ -109,11 +109,8 @@ public class CustomerModel {
 
     void addToTrolley(){
         if(searchResult != null){
-            // Add the selected product to the trolley.
-            // Currently this simply appends the product to the end of the list.
-            // TODO: Improve the organisation of the trolley (see class Trolley).
             trolley.addProduct(searchResult);
-            // Build a formatted string so the trolley contents can be displayed in the UI
+            makeOrganizedTrolley();
             trolleyContentsText = ProductListFormatter.buildString(trolley.getProducts());
         }
         else{
@@ -122,6 +119,10 @@ public class CustomerModel {
         }
         receiptContentsText =""; // Clear receipt to switch back to trolleyPage (receipt shows only when not empty)
         updateView();
+    }
+
+    void makeOrganizedTrolley(){
+        java.util.Collections.sort(trolley.getProducts());
     }
 
     void showOrderHistory() {
