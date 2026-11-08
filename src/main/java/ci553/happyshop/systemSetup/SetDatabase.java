@@ -123,7 +123,8 @@ public class SetDatabase {
                 "INSERT INTO ProductTable VALUES('0004', 'Watch', 29.99, '0004.jpg',100)",
                 "INSERT INTO ProductTable VALUES('0005', 'Digital Camera', 89.99, '0005.jpg',100)",
                 "INSERT INTO ProductTable VALUES('0006', 'i Watch', 100.00, '0006.jpg',100)",
-                "INSERT INTO ProductTable VALUES('0007', 'USB Drive', 6.99, '0007.jpg',100)",
+                "INSERT INTO ProductTable VALUES('0007', 'USB Drive', 4.99, '0007.jpg',100)",
+                // Was £6.99, changed to £4.99 for Exception testing
                 "INSERT INTO ProductTable VALUES('0008', 'USB2 Drive', 7.99, '0008.jpg',100)",
                 "INSERT INTO ProductTable VALUES('0009', 'USB3 Drive', 8.99, '0009.jpg',100)",
                 "INSERT INTO ProductTable VALUES('0010', 'USB-C Cable', 9.99, '0010.jpg',100)",

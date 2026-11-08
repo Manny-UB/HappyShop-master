@@ -3,6 +3,7 @@ package ci553.happyshop.client.customer;
 import ci553.happyshop.catalogue.Order;
 import ci553.happyshop.catalogue.Product;
 import ci553.happyshop.catalogue.Trolley;
+import ci553.happyshop.catalogue.UnderMinimumPaymentException;
 import ci553.happyshop.storageAccess.DatabaseRW;
 import ci553.happyshop.orderManagement.OrderHub;
 import ci553.happyshop.utility.StorageLocation;
@@ -147,57 +148,76 @@ public class CustomerModel {
     }
 
     public void checkOut()  {
-        if(!trolley.getProducts().isEmpty()){
-            // Group the products in the trolley by productId to optimize stock checking
-            // Check the database for sufficient stock for all products in the trolley.
-            // If any products are insufficient, the update will be rolled back.
-            // If all products are sufficient, the database will be updated, and insufficientProducts will be empty.
-            // Note: If the trolley is already organized (merged and sorted), grouping is unnecessary.
-            ArrayList<Product> groupedProducts= groupProductsById(trolley.getProducts());
-            ArrayList<Product> insufficientProducts= databaseRW.purchaseStocks(groupedProducts);
+        if(!trolley.getProducts().isEmpty()) {
 
-            if(insufficientProducts.isEmpty()){ // If stock is sufficient for all products
-                //get OrderHub and tell it to make a new Order
-                OrderHub orderHub =OrderHub.getOrderHub();
-                Order theOrder = orderHub.newOrder(trolley.getProducts());
-                trolley.clear();
-                removeProductNotifier.closeNotifierWindow();
-                // Closes any stock warning popups
-                trolleyContentsText ="";
-                searchResult = null;
-                searchResultProductText ="Thank you for shopping with us.";
-                receiptContentsText = String.format(
-                        "Order_ID: %s\nOrdered_Date_Time: %s\n%s",
-                        theOrder.getOrderId(),
-                        theOrder.getOrderedDateTime(),
-                        ProductListFormatter.buildString(theOrder.getProductList())
-                );
-                System.out.println(receiptContentsText);
+            // Calculates the total payment of the trolley
+            double totalPayment = 0.0;
+            for (Product p : trolley.getProducts()) {
+                totalPayment += p.getUnitPrice() * p.getOrderedQuantity();
             }
-            else{ // Some products have insufficient stock — build an error message to inform the customer
-                StringBuilder errorMsg = new StringBuilder();
-                for(Product p : insufficientProducts){
-                    errorMsg.append("\u2022 "+ p.getProductId()).append(", ")
-                            .append(p.getProductDescription()).append(" (Only ")
-                            .append(p.getStockQuantity()).append(" available, ")
-                            .append(p.getOrderedQuantity()).append(" requested)\n");
-                }
-                searchResult =null;
 
-                for(Product insProd : insufficientProducts) {
-                    trolley.getProducts().removeIf(p -> p.getProductId().equals(insProd.getProductId()));
-                    // Removes products with insufficient stock from the trolley
+            // Try-catch for custom exceptions
+            try {
+                if (totalPayment < 5.0) {
+                    throw new UnderMinimumPaymentException(
+                            String.format("Total payment is £%.2f. Minimum required checkout amount is £5.00.", totalPayment)
+                    );
                 }
 
-                trolleyContentsText = ProductListFormatter.buildString(trolley.getProducts());
-                // Refreshes the trolley text display
+                // Group the products in the trolley by productId to optimize stock checking
+                // Check the database for sufficient stock for all products in the trolley.
+                // If any products are insufficient, the update will be rolled back.
+                // If all products are sufficient, the database will be updated, and insufficientProducts will be empty.
+                ArrayList<Product> groupedProducts = groupProductsById(trolley.getProducts());
+                ArrayList<Product> insufficientProducts = databaseRW.purchaseStocks(groupedProducts);
 
+                if (insufficientProducts.isEmpty()) {
+                    // If stock is sufficient for all products
+                    // get OrderHub and tell it to make a new Order
+                    OrderHub orderHub = OrderHub.getOrderHub();
+                    Order theOrder = orderHub.newOrder(trolley.getProducts());
+                    trolley.clear();
+                    removeProductNotifier.closeNotifierWindow();
+                    // Closes any stock warning popups
+                    trolleyContentsText = "";
+                    searchResult = null;
+                    searchResultProductText = "Thank you for shopping with us.";
+                    receiptContentsText = String.format(
+                            "Order_ID: %s\nOrdered_Date_Time: %s\n%s",
+                            theOrder.getOrderId(),
+                            theOrder.getOrderedDateTime(),
+                            ProductListFormatter.buildString(theOrder.getProductList())
+                    );
+                    System.out.println(receiptContentsText);
+                } else { // Some products have insufficient stock — build an error message to inform the customer
+                    StringBuilder errorMsg = new StringBuilder();
+                    for (Product p : insufficientProducts) {
+                        errorMsg.append("\u2022 " + p.getProductId()).append(", ")
+                                .append(p.getProductDescription()).append(" (Only ")
+                                .append(p.getStockQuantity()).append(" available, ")
+                                .append(p.getOrderedQuantity()).append(" requested)\n");
+                    }
+                    searchResult = null;
+
+                    for (Product insProd : insufficientProducts) {
+                        trolley.getProducts().removeIf(p -> p.getProductId().equals(insProd.getProductId()));
+                        // Removes products with insufficient stock from the trolley
+                    }
+
+                    trolleyContentsText = ProductListFormatter.buildString(trolley.getProducts());
+                    // Refreshes the trolley text display
+                    removeProductNotifier.cusView = cusView;
+                    removeProductNotifier.showRemovalMsg(errorMsg.toString());
+                    // Triggers the RemoveProductNotifier window
+                    searchResultProductText = "Checkout failed due to insufficient stock for the following products:";
+                    System.out.println("stock is not enough");
+                }
+            } catch (UnderMinimumPaymentException e) {
+                // This handles the exception using the RemoveProductNotifier window
                 removeProductNotifier.cusView = cusView;
-                removeProductNotifier.showRemovalMsg(errorMsg.toString());
-                // Triggers the RemoveProductNotifier window
-
-                searchResultProductText = "Checkout failed due to insufficient stock for the following products:";
-                System.out.println("stock is not enough");
+                removeProductNotifier.showRemovalMsg("\u26A0 " + e.getMessage());
+                searchResultProductText = "Checkout failed: Minimum payment £5.00 not met.";
+                System.out.println(e.getMessage());
             }
         }
         else{
