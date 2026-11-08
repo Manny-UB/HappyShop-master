@@ -3,7 +3,6 @@ package ci553.happyshop.client.customer;
 import ci553.happyshop.catalogue.Order;
 import ci553.happyshop.catalogue.Product;
 import ci553.happyshop.catalogue.Trolley;
-import ci553.happyshop.catalogue.UnderMinimumPaymentException;
 import ci553.happyshop.storageAccess.DatabaseRW;
 import ci553.happyshop.orderManagement.OrderHub;
 import ci553.happyshop.utility.StorageLocation;
@@ -14,6 +13,9 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+
+import ci553.happyshop.catalogue.UnderMinimumPaymentException;
+import ci553.happyshop.catalogue.ExcessiveOrderQuantityException;
 
 // This class includes TODO comments in addToTrolley() and checkout()
 // indicating possible extension ideas to explore.
@@ -158,6 +160,17 @@ public class CustomerModel {
 
             // Try-catch for custom exceptions
             try {
+                // Checks for excessive quantity (has to be below 50)
+                for (Product p : trolley.getProducts()) {
+                    if (p.getOrderedQuantity() > 50) {
+                        throw new ExcessiveOrderQuantityException(
+                                String.format("Product %s (%s) has quantity %d. Maximum allowed order quantity is 50.",
+                                        p.getProductId(), p.getProductDescription(), p.getOrderedQuantity())
+                        );
+                    }
+                }
+
+                // Checks for minimum payment (can't be below £5)
                 if (totalPayment < 5.0) {
                     throw new UnderMinimumPaymentException(
                             String.format("Total payment is £%.2f. Minimum required checkout amount is £5.00.", totalPayment)
@@ -189,7 +202,7 @@ public class CustomerModel {
                             ProductListFormatter.buildString(theOrder.getProductList())
                     );
                     System.out.println(receiptContentsText);
-                } else { // Some products have insufficient stock — build an error message to inform the customer
+                } else {
                     StringBuilder errorMsg = new StringBuilder();
                     for (Product p : insufficientProducts) {
                         errorMsg.append("\u2022 " + p.getProductId()).append(", ")
@@ -212,6 +225,11 @@ public class CustomerModel {
                     searchResultProductText = "Checkout failed due to insufficient stock for the following products:";
                     System.out.println("stock is not enough");
                 }
+            } catch (ExcessiveOrderQuantityException e) {
+                removeProductNotifier.cusView = cusView;
+                removeProductNotifier.showRemovalMsg("\u26A0 " + e.getMessage());
+                searchResultProductText = "Checkout failed: Order quantity exceeds maximum limit of 50.";
+                System.out.println(e.getMessage());
             } catch (UnderMinimumPaymentException e) {
                 // This handles the exception using the RemoveProductNotifier window
                 removeProductNotifier.cusView = cusView;
