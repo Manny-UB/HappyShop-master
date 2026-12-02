@@ -27,7 +27,7 @@ public class CustomerModel {
     private Product searchResult =null; // product found from search
     private Trolley trolley =  new Trolley(); // holds the products currently in the customer's trolley
 
-    private RemoveProductNotifier removeProductNotifier = new RemoveProductNotifier();
+    RemoveProductNotifier removeProductNotifier = new RemoveProductNotifier();
     // Data passed to CustomerView for UI updates (including search, trolley and receipt page)
     private String searchResultImageName = "imageHolder.jpg";
                     // Image file name representing the current search result.
