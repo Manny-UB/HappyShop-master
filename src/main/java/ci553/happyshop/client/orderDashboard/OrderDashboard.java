@@ -14,11 +14,9 @@ import javafx.stage.Stage;
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * OrderDashboard displays active orders and their status for customer tracking.
- * It shows the orderMap (a list of orders with their current status) in a TextArea.
- * The orderMap data is received from the OrderHub, which this dashboard observes.
- */
+// Displays active orders and their status for customer tracking
+// It shows the orderMap (a list of orders with their current status) in a TextArea
+// The orderMap data is received from the OrderHub, which this dashboard observes
 public class OrderDashboard {
     private final int WIDTH = UIStyle.orderDashBoardWinWidth;
     private final int HEIGHT = UIStyle.orderDashBoardWinHeight;
@@ -27,7 +25,7 @@ public class OrderDashboard {
     private static final TreeMap<Integer, OrderState> orderMap = new TreeMap<>();
     private final TextArea taOrderMap; //area to show orderMap on the GUI
 
-     //Constructor initializes the UI, a title Label, and a TextArea for displaying the orderMap.
+     // Constructor initialises the UI, a title Label, and a TextArea for displaying the orderMap
     public OrderDashboard() {
         Label laTitle = new Label("Order_ID,  Status");
         laTitle.setStyle(UIStyle.labelTitleStyle);
@@ -45,39 +43,36 @@ public class OrderDashboard {
         window.setScene(scene);
         window.setTitle("🛒Order Dashboard");
 
-        // Registers the window's position with WinPosManager.
-        WinPosManager.registerWindow(window,WIDTH,HEIGHT); //calculate position x and y for this window
+        // Registers the window's position with WinPosManager
+        // Calculate position x and y for this window
+        WinPosManager.registerWindow(window,WIDTH,HEIGHT);
         window.show();
     }
 
-    /**
-     * Registers this OrderDashboard instance with the OrderHub.
-     * This allows the OrderDashboard to receive updates on order state changes.
-     */
+    // Registers this OrderDashboard instance with the OrderHub
+    // This allows the OrderDashboard to receive updates on order state changes
     public void registerWithOrderHub(){
         OrderHub orderHub = OrderHub.getOrderHub();
         orderHub.registerOrderDashboard(this);
     }
 
-    /**
-     * Sets the order map with new data and refreshes the display.
-     * This method is called by OrderHub when order states are updated.
-     */
+    // Sets the order map with new data and refreshes the display
+    // This method is called by OrderHub when order states are updated
     public void setOrderMap(TreeMap<Integer, OrderState> om) {
-        orderMap.clear(); // Clears the current map to replace it with the new data.
-        orderMap.putAll(om);// Adds all new order data to the map.
-        displayOrderMap();// Updates the display with the new order map.
+        orderMap.clear(); // Clears the current map to replace it with the new data
+        orderMap.putAll(om); // Adds all new order data to the map
+        displayOrderMap(); // Updates the display with the new order map
     }
 
-     //Displays the current order map in the TextArea.
+    // Displays the current order map in the TextArea
     private void displayOrderMap() {
         String orderMapText = buildOrderMapText();
         taOrderMap.setText(orderMapText);
     }
 
-    //Builds a formatted string representing the current order map.
-    //Iterates over the orderMap and formats each order ID and state.
-    //Each line contains the order ID followed by its state, aligned with spacing.
+    // Builds a formatted string representing the current order map
+    // Iterates over the orderMap and formats each order ID and state
+    // Each line contains the order ID followed by its state, aligned with spacing
     private String buildOrderMapText() {
         if (orderMap.isEmpty()) {
             return "No orders found";
@@ -92,5 +87,4 @@ public class OrderDashboard {
         }
         return sb.toString();
     }
-
 }

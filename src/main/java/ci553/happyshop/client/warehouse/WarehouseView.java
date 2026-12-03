@@ -27,40 +27,23 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import javafx.geometry.Insets;
 import javafx.scene.input.MouseEvent;
-/**
- * Some emojis used in the UI. If the emoji does not work on your OS,
- * please change them to their unique Unicode codes.
- * 🔍 (Search): \uD83D\uDD0D
- * ➕ (Plus): \u2795
- * ➖ (Minus): \u2796
- * 🛒 (Shopping Cart): \uD83D\uDED2
- * 🏬 (Department Store): \uD83C\uDFEC
- *
- * eg Button btnSearch = new Button("\uD83D\uDD0D");
- *    Button btnSearch = new Button("🔍");
- *    case "\uD83D\uDD0D",
- *    case "🔍"
- */
 
-/**
- * The Warehouse interface (WarehouseView) contains two main pages:
- * a divider line is between the two pages
- * 1. Search Page:
- *    - The key data model for the search page is an observable product list.
- *    - This list is updated by the model when searching the database.
- *    - A ListView observes the product list. Whenever the list changes,
- *      the ListView automatically updates itself based on the specified cell factory.
- *
- * 2. Product Form Page:
- *    - The form page contains a ComboBox for selecting between two actions:
- *      * Editing an existing product
- *      * Adding a new product to stock
- *    - Based on the ComboBox selection, one of two VBoxes will be shown:
- *      * EditProductForm (for editing existing products), referred to as **EditChild** in the code
- *      * NewProductForm (for adding new products), referred to as **NewProChild** in the code
- *    - Only one VBox (EditChild or NewProChild) is active and visible at a time, depending on the selected action.
- */
+// The WarehouseView class contains two main pages
 
+// Search page:
+// - The key data model for the search page is an observable product list
+// - This list is updated by the model when searching the database
+// - A ListView observes the product list, and whenever the list changes,
+// the ListView automatically updates itself based on the specified cell factory
+
+// Product form page:
+// - The form page contains a ComboBox for selecting between two actions:
+// 1. Editing an existing product
+// 2. Adding a new product to stock
+// - Based on the ComboBox selection, one of two VBoxes will be shown:
+// 1. EditProductForm (for editing existing products), referred to as **EditChild** in the code
+// 2. NewProductForm (for adding new products), referred to as **NewProChild** in the code
+// - Only one VBox (EditChild or NewProChild) is active and visible at a time, depending on the selected action
 public class WarehouseView  {
     private final int WIDTH = UIStyle.warehouseWinWidth;
     private final int HEIGHT = UIStyle.warehouseWinHeight;
@@ -68,39 +51,37 @@ public class WarehouseView  {
 
     public WarehouseController controller;
     private Stage viewWindow;
-    /** A reference to the main window that is used to get its bounds (position and size).
-     * This allows us to position other windows (like the History window or alert) relative to the Warehouse window.
-     * It helps in keeping the UI layout consistent by placing new windows near the Warehouse window.
-     */
+    // A reference to the main window that is used to get its bounds (position and size)
+    // This allows us to position other windows (like the History window or alert) relative to the Warehouse window
+    // It helps in keeping the UI layout consistent by placing new windows near the Warehouse window
 
-    //some elements in searchPage
-    TextField tfSearchKeyword; //user typing in it
-    private Label laSearchSummary; //eg. the lable shows "3 products found" after search
+    // Some elements in searchPage
+    TextField tfSearchKeyword; // User typing in it
+    private Label laSearchSummary; // E.g., the label shows "3 products found" after search
     private ObservableList<Product> searchResultsCopy;
-    //A UI-side copy of searchResults from the Model.
-    // It is manually updated whenever searchResults changes in the Model.
-    // This list is bound to the ListView for display.
+    // A UI-side copy of searchResults from the Model
+    // It is manually updated whenever searchResults changes in the Model
+    // This list is bound to the ListView for display
     ListView<Product> lvSearchResults;
     // UI component ListView that observes and displays searchResultsCopy.
     // It automatically updates when searchResultsCopy is modified.
 
-    //ProductFormPage:has two children at a time,
-    ComboBox<String> cbProductFormMode; //the first child
-    private VBox vbEditProductForm; //the seceond child
-    private VBox vbNewProductForm; //another second child
+    // ProductFormPage:has two children at a time,
+    ComboBox<String> cbProductFormMode; // The first child
+    private VBox vbEditProductForm; // The seceond child
+    private VBox vbNewProductForm; // Another second child
     String productFormMode ="EDIT";
-    /** productFormPage has two children at a time,
-     * 1. cbProductFormMode: A ComboBox that holds two action types for the product form:
-     *    - "EDIT": For editing an existing product
-     *    - "NEW": For adding a new product to stock
-     * The action mode (either "EDIT" or "NEW") is stored in the 'theProductFormMode' variable to keep track of the current mode.
-     *
-     * The following two second children swap based on the selected value of the ComboBox:
-     * 2. vbEditProductForm: contains the UI elements for editing an existing product (visible when "EDIT" is selected)
-     * 2. vbNewProductForm: contains the UI elements for adding a new product to stock (visible when "NEW" is selected)
-     */
 
-    //some elements in vbEditProductForm, we need to getValue from them and setValue for them
+    // cbProductFormMode is the first child of the product form page,
+    // and it allows the user to select between two action types:
+    // "EDIT" for editing an existing product and "NEW" for adding a new product to stock
+    // The selected action mode is stored in the variable 'productFormMode' to keep track of the current mode
+
+    // The following two second children swap based on the selected value of the ComboBox:
+    // vbEditProductForm contains the UI elements for editing an existing product
+    // vbNewProductForm contains the UI elements for adding a new product to stock
+
+    // Some elements in vbEditProductForm, we need to getValue from them and setValue for them
     private TextField tfIdEdit;
     TextField tfPriceEdit;
     TextField tfStockChangeByEdit;
@@ -108,29 +89,27 @@ public class WarehouseView  {
     private ImageView ivProEdit;
     String userSelectedImageUriEdit;
     boolean isUserSelectedImageEdit = false;
-    /** userSelectedImageUriEdit: URI of the image selected by the user during editing.
-     * This value is retrieved from the image chooser when the user selects or changes the image for an existing product.
-     *
-     * isUserSelectedImageEdit: A flag indicating if the user has selected a new image for editing an existing product.
-     * This helps the model determine if the old image should be deleted and the new image copied to the destination folder.
-     */
+
+    // userSelectedImageUriEdit: URI of the image selected by the user during editing
+    // This value is retrieved from the image chooser when the user selects or changes the image for an existing product
+    // isUserSelectedImageEdit: A flag indicating if the user has selected a new image for editing an existing product
+    // This helps the model determine if the old image should be deleted and the new image copied to the destination folder
 
     private Button btnCancelEdit;
     private Button btnSubmitEdit;
-    /** Normally, buttons are not kept as instance variables. However, in this case,
-     * btnCancelEdit and btnSubmitEdit:
-     * They are kept as instance variables to manage their states (enabled/disabled) when necessary,
-     * eg. when the Cancel or Submit buttons are clicked, to prevent unintended interactions.
-     */
+    // Normally, buttons are not kept as instance variables. However, in this case,
+    // btnCancelEdit and btnSubmitEdit:
+    // * They are kept as instance variables to manage their states (enabled/disabled) when necessary,
+    // * E.g., when the Cancel or Submit buttons are clicked, to prevent unintended interactions
 
-    //some elements in vbNewProductForm
+    // Some elements in vbNewProductForm
     TextField tfIdNewPro;
     TextField tfPriceNewPro;
     TextField tfStockNewPro;
     TextArea taDescriptionNewPro;
     private ImageView ivProNewPro;
-    String imageUriNewPro; //user selected image Uri
-    // URI of the image selected by the user for a new product. This value is retrieved from the image chooser.
+    String imageUriNewPro; // User selected image Uri
+    // URI of the image selected by the user for a new product. This value is retrieved from the image chooser
 
     public void start(Stage window) {
         VBox vbSearchPage = createSearchPage();
@@ -144,7 +123,7 @@ public class WarehouseView  {
         lineContainer.setPrefWidth(4);
         lineContainer.setAlignment(Pos.CENTER);
 
-        //top level layout manager
+        // Top level layout manager
         HBox hbRoot = new HBox(15, vbSearchPage, lineContainer, vbProductFormPage);
         hbRoot.setStyle(UIStyle.rootStylePink);
 
@@ -152,11 +131,13 @@ public class WarehouseView  {
         window.setScene(scene);
         window.setTitle("Search_Page  🛒🛒HappyShop_Warehouse🛒🛒  ProductForm_Page(Edit & AddNew Product)");
         WinPosManager.registerWindow(window,WIDTH,HEIGHT); // Registers the window with WinPosManager to
-        // dynamically position itself based on its size, and any already displayed windows.
+        // Dynamically position itself based on its size, and any already displayed windows.
         window.show();
         viewWindow = window; // Sets the global viewWindow reference to this window for future reference and management.
     }
 
+    // Creates the search page layout, including the search input field, search button,
+    // search summary label, and ListView for displaying search results
     private VBox createSearchPage() {
         Label laTitle = new Label("🔍 Search (ID or Keyword)");
         laTitle.setStyle(UIStyle.labelTitleStyle);
@@ -164,7 +145,7 @@ public class WarehouseView  {
         tfSearchKeyword = new TextField();
         tfSearchKeyword.setStyle(UIStyle.textFieldStyle);
         tfSearchKeyword.setOnAction(actionEvent -> {
-            controller.process("🔍");  //pressing enter can also do search
+            controller.process("🔍");  // Pressing enter can also do search
         });
         Button btnSearch = new Button("🔍");
         //Button btnSearch = new Button("\uD83D\uDD0D"); // Unicode for 🔍
@@ -185,10 +166,10 @@ public class WarehouseView  {
 
         HBox hbLaBtns = new HBox(10, laSearchSummary, btnEdit,btnDelete);
         hbLaBtns.setAlignment(Pos.CENTER);
-        hbLaBtns.setPadding(new Insets(5)); //setPadding only works on Layout manager
-        //hbLaBtns.setStyle("-fx-padding: 5px;"); //setStyle works on any Node (eg. layout manager, controls)
+        hbLaBtns.setPadding(new Insets(5)); // setPadding only works on Layout manager
+        // hbLaBtns.setStyle("-fx-padding: 5px;"); //setStyle works on any Node (eg. layout manager, controls)
 
-        // data, an observable ArrayList, observed by ListView lvSearchResults
+        // Data, an observable ArrayList, observed by ListView lvSearchResults
         searchResultsCopy = FXCollections.observableArrayList();
         lvSearchResults = new ListView<>(searchResultsCopy);
         lvSearchResults.setPrefHeight(HEIGHT - 100);
@@ -197,14 +178,7 @@ public class WarehouseView  {
 
         VBox vbSearchResult = new VBox(5,hbLaBtns, lvSearchResults);
 
-        /**
-         * When is setCellFactory() Needed?
-         * If you want to customize each row’s content (e.g.,images, buttons, labels, etc.).
-         * If you need special formatting (like colors or borders).
-         *
-         * When is setCellFactory() NOT Needed?
-         * Each row is just plain text without images or formatting.
-         */
+        // setCellFactory() is used to customise how each row in the ListView is displayed
         lvSearchResults.setCellFactory(param -> new ListCell<Product>() {
             @Override
             protected void updateItem(Product product, boolean empty) {
@@ -241,14 +215,9 @@ public class WarehouseView  {
         vbSearchPage.setAlignment(Pos.TOP_CENTER);
 
         return vbSearchPage;
-
-        /** NOTE for make image
-         * user selected image at runtime, like with a FileChooser, you cannot use getResource().
-         * getResource() is only for static files already bundled inside app.
-         * User-selected files are real files on the computer, not inside the app resources.
-         */
     }
 
+    // Creates the product form page layout, including the ComboBox for selecting between editing an existing product or adding a new product
     private VBox createProductFormPage() {
         cbProductFormMode = new ComboBox<>();
         cbProductFormMode.setStyle(UIStyle.comboBoxStyle);
@@ -257,14 +226,14 @@ public class WarehouseView  {
         cbProductFormMode.setValue("Edit Existing Product in Stock");
 
         vbEditProductForm = createEditProdcutChild();
-        disableEditProductChild(true); //disable editable component until user selects a product and cilck btnEdit
+        disableEditProductChild(true); // Disable editable component until user selects a product and cilck btnEdit
         vbNewProductForm = createNewProductChild();
 
         // Initially set the second child (after ComboBox) to editProduct
         VBox vbProductFormPage = new VBox(10, cbProductFormMode, vbEditProductForm);
 
         // Check selected value and place the corerect child
-        //isImageNameEditable for imageChooser using a single method to differciate from edit/add product
+        // isImageNameEditable for imageChooser using a single method to differciate from edit/add product
         cbProductFormMode.setOnAction(actionEvent -> {
             if (cbProductFormMode.getValue().equals("Edit Existing Product in Stock")) {
                 vbProductFormPage.getChildren().set(1, vbEditProductForm);
@@ -281,9 +250,10 @@ public class WarehouseView  {
         return vbProductFormPage;
     }
 
-
+    // Creates the child VBox for editing an existing product, including fields for ID,
+    // price, stock change, description, and image selection
     private VBox createEditProdcutChild() {
-        //HBox for Id Label and TextField
+        // HBox for Id Label and TextField
         Label laId = new Label("ID"+" ".repeat(14));
         laId.setStyle(UIStyle.labelStyle);
         tfIdEdit = new TextField();
@@ -309,7 +279,7 @@ public class WarehouseView  {
         HBox hbChangeStockBy= new HBox(10, laChangeBy, tfStockChangeByEdit);
         hbChangeStockBy.setAlignment(Pos.CENTER_LEFT);
 
-        //VBox for id, price and changing stock by
+        // VBox for id, price and changing stock by
         VBox vbIdPriceChangeStockBy = new VBox(10, hbId, hbPrice, hbChangeStockBy);
 
         // Product Image
@@ -360,7 +330,7 @@ public class WarehouseView  {
         return vbEditStockChild;
     }
 
-
+    // Creates the child VBox for adding a new product to stock, including fields for ID, price, stock,
     private VBox createNewProductChild() {
         //HBox for Id Label and TextField
         Label laId = new Label("ID"+ " ".repeat(9));
@@ -436,7 +406,7 @@ public class WarehouseView  {
         return vbAddNewProductToStockChild;
     }
 
-    //disable editable controls before user select a product and click the button edit
+    // Disable editable controls before user select a product and click the button edit
     private void disableEditProductChild(boolean disable) {
         tfIdEdit.setDisable(disable); //optional,
         tfPriceEdit.setDisable(disable);
@@ -447,22 +417,25 @@ public class WarehouseView  {
         btnSubmitEdit.setDisable(disable);
     }
 
+    // Handles button click events for the product management interface
     private void buttonClick(ActionEvent event)  {
         Button btn= (Button)event.getSource();
         String action = btn.getText();
 
-        //only when user click the button Edit and a product was selected, show EditChild
+        // Only when user click the button Edit and a product was selected, show EditChild
         if(action.equals("Edit") && lvSearchResults.getSelectionModel().getSelectedItem()!=null) {
             cbProductFormMode.setValue("Edit Existing Product in Stock");
         }
         controller.process(action);
     }
 
+    // Handles image selection for both editing and adding new products
+    // Opens a file chooser dialogue for the user to select an image file.
     private void imageChooser(MouseEvent event) {
         FileChooser fileChooser = new FileChooser();
         fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg"));
-        File file = fileChooser.showOpenDialog(null); //return absolute fullpath of the user selected file
-                                                              //eg C:/Users/John/Pictures/sample.jpg
+        File file = fileChooser.showOpenDialog(null); // Return absolute fullpath of the user selected file
+                                                              // E.g., C:/Users/John/Pictures/sample.jpg
         if (file != null) {
 
             if (productFormMode.equals("EDIT")) {
@@ -470,8 +443,9 @@ public class WarehouseView  {
                 // Set image preview
                 ivProEdit.setImage(new Image(file.toURI().toString()));
                 // Get the selected image path, and name
-                userSelectedImageUriEdit = file.getAbsolutePath(); //eg C:\Users\shan\Desktop\mark.jpg
-                //file.getParent();  // Get the folder
+                userSelectedImageUriEdit = file.getAbsolutePath(); // E.g., C:\Users\shan\Desktop\mark.jpg
+                // file.getParent();
+                // Get the folder
                 System.out.println("Selected Image Path: " + userSelectedImageUriEdit);
                 System.out.println("Selected Image name: " + file.getName());
             }
@@ -485,7 +459,7 @@ public class WarehouseView  {
         }
     }
 
-    //update the product listVew of serachPage
+    // Update the product listVew of serachPage
     void updateObservableProductList( ArrayList<Product> productList) {
         int proCounter = productList.size();
         System.out.println(proCounter);
@@ -495,7 +469,7 @@ public class WarehouseView  {
         searchResultsCopy.addAll(productList);
     }
 
-    //update editChild: populate the product data for edting
+    // Update editChild: populate the product data for editing
     void updateEditProductChild(String id, String price, String des, String imageUrl) {
         // enable editable field of editChild
         disableEditProductChild(false);
@@ -510,6 +484,9 @@ public class WarehouseView  {
         }
     }
 
+    // Reset the editChild fields to their default state,
+    // clearing all input fields and resetting the image to a placeholder
+    // (this applies to both editing and adding new products)
     void resetEditChild() {
         tfIdEdit.setText("");
         tfPriceEdit.setText("");
@@ -519,6 +496,8 @@ public class WarehouseView  {
         disableEditProductChild(true);
     }
 
+    // Reset the new product form fields to their default state,
+    // clearing all input fields and resetting the image to a placeholder
     void resetNewProChild() {
        tfIdNewPro.setText("");
        tfPriceNewPro.setText("");
@@ -529,36 +508,13 @@ public class WarehouseView  {
        System.out.println("resetNewProChild in view called");
     }
 
+    // This simply returns the current bounds (position and size) of the Warehouse window
     WindowBounds getWindowBounds() {
         return new WindowBounds(viewWindow.getX(),
                                 viewWindow.getY(),
                                 viewWindow.getWidth(),
                                 viewWindow.getHeight());
     }
-
-    //   //another way to reset the editChild and NewProChild
-//   // remove the current one then recreate them and add them back
-//    //not use it in this version
-//    public void resetManageStockChild() {
-//        vbManagePage.getChildren().remove(1); // Remove the second child (editChild or addNewProChild)
-//
-//        //Decide which child to recreate and add back
-//        if (theManageType.equals("edit")) {
-//            vbEditProChild = editStockChild(); // Recreate the child
-//            vbManagePage.getChildren().add(vbEditProChild);
-//            proListView.requestFocus();
-//            imageSelectedEdit = false;//reset to false if the user canged image in previous editing
-//        }
-//        if (theManageType.equals("addNew")) {
-//            vbAddProChild = addNewProductToStockChild();  // Recreate the child
-//            vbManagePage.getChildren().add(vbAddProChild);
-//            tfIdNewPro.requestFocus();
-//            imageSelectedNewPro = false;
-//        }
-//    }
-
-//
-
 }
 
 

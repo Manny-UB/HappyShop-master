@@ -3,24 +3,14 @@ package ci553.happyshop.client.picker;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
-/**
- * A standalone Order Picker Client that can be run independently without launching the full system.
- * Designed for early-stage testing, though full functionality may require other clients to be active.
- */
-
+// This class is a standalone JavaFX application that launches the Picker client
 public class PickerClient extends Application {
 
     public static void main(String[] args) {
         launch(args);
     }
 
-    /**
-     * Creates the Model, View, and Controller objects for the Picker client.
-     * Links them together so they can communicate with each other.
-     * Starts the Picker interface.
-     *
-     * Also registers the PickerModel with the OrderHub to receive order notifications.
-     */
+    // Starts the Picker Client application by initializing the model, view, and controller components
     @Override
     public void start(Stage window) {
         PickerModel pickerModel = new PickerModel();

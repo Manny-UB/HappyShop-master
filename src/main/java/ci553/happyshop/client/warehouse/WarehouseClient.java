@@ -5,27 +5,20 @@ import ci553.happyshop.storageAccess.DatabaseRWCreator;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
-/**
- * A standalone Warehouse client that can be run independently without launching the full system.
- * It is fully functional on its own.
- */
-
+// A standalone Warehouse client that can be run independently without launching the full system
+// It is fully functional on its own
 public class WarehouseClient extends Application {
 
     public static void main(String[] args) {
         launch(args);
     }
 
-    /**
-     * Initializes the Warehouse client's Model, View, and Controller,and links them together for communication.
-     * It also creates the DatabaseRW instance via the DatabaseRWCreator and passed into the warehouse Model using constructor injection.
-     *
-     * Once the components are linked, the warehouse interface (view) is started.
-     *
-     * Also creates the dependent HistoryWindow and AlertSimulator,
-     * which track the position of the Warehouse window and are triggered by the Model when needed.
-     * These components are linked after launching the Warehouse interface.
-     */
+    // Initialises the Warehouse client application by creating and linking the Model, View, and Controller components
+    // It also creates the DatabaseRW instance via the DatabaseRWCreator and passes it into the warehouse Model using constructor injection
+    // Once the components are linked, the warehouse interface (view) is started
+    // Additionally, it creates the dependent HistoryWindow and AlertSimulator,
+    // which track the position of the Warehouse window and are triggered by the Model when needed
+    // These components are linked after launching the Warehouse interface
     @Override
     public void start(Stage window) {
         DatabaseRW databaseRW = DatabaseRWCreator.createDatabaseRW();

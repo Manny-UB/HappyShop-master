@@ -9,24 +9,22 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 
-/**
- * The class EmergencyExit used to immediately shut down the entire application.
- * It is a singleton with static access, instantiation is restricted.
- */
+// This class is used to immediately shut down the entire application
+// It is a singleton with static access, instantiation is restricted
 public class EmergencyExit {
     private final int WIDTH = UIStyle.EmergencyExitWinWidth;
     private final int HEIGHT = UIStyle.EmergencyExitWinHeight;
     private static EmergencyExit emergencyExit;
 
-    //used by Main class to get the single instance
+    // Used by Main class to get the single instance
     public static EmergencyExit getEmergencyExit() {
         if (emergencyExit == null)
             emergencyExit = new EmergencyExit();
         return emergencyExit;
     }
 
-    //Private constructor creates a shutdown window.
-    //The window displays a single button with a shutdown image,positioned via `WinPosManager`,
+    // Private constructor creates a shutdown window.
+    // The window displays a single button with a shutdown image,positioned via `WinPosManager`,
     private EmergencyExit() {
         ImageView ivExit = new ImageView("ShutDown.jpg");
         ivExit.setFitWidth(WIDTH-100);
@@ -36,8 +34,9 @@ public class EmergencyExit {
         Button btnExit = new Button();
         btnExit.setGraphic(ivExit);
         btnExit.setOnAction(event -> {
-            Platform.exit(); // Gracefully exit JavaFX
-            System.exit(0);//forcefully shut down JVM (in case there are non-JavaFX threads)
+            // Gracefully exit JavaFX and forcefully shut down JVM
+            Platform.exit();
+            System.exit(0);
         });
 
         BorderPane borderPane = new BorderPane();
@@ -48,7 +47,8 @@ public class EmergencyExit {
         Stage window = new Stage();
         window.setScene(scene);
         window.setTitle("🛒 EXIT");
-        WinPosManager.registerWindow(window,WIDTH,HEIGHT); //calculate position x and y for this window
+        // Calculate position x and y for this window
+        WinPosManager.registerWindow(window,WIDTH,HEIGHT);
         window.show();
     }
 

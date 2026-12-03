@@ -9,18 +9,8 @@ import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-/**
- * The Order Picker window is for staff to prepare customer's order.
- * It contains two root views:
- * 1. vbOrderMapRoot - the default view, displaying available orders awaiting assignment.
- * 2. vbOrderDetailRoot - displayed once this picker is assigned an order, allowing them to view
- *    and prepare the order.
- *
- * The window initially shows the orderMapRoot.
- * Once an order is assigned to this picker,the view switches to orderDetailRoot.
- * The view switches to orderMapRoot for the next task after the order is prepared and collected by customer.
- */
-
+// The PickerView class represents the user interface for the order picker
+// It contains two main views: one for displaying the order map and another for displaying order details
 public class PickerView  {
     public PickerController pickerController;
 
@@ -33,13 +23,15 @@ public class PickerView  {
 
     //Three UI controls need updating when program going on
     private TextArea taOrderMap = new TextArea();
-          // TextArea for displaying a list of orders and their states(orderId → state)
+        // TextArea for displaying a list of orders and their states(orderId → state)
     private TextArea taOrderDetail = new TextArea();
-        // TextArea for displaying detailed information about an order after it is assigned to this picker.
+        // TextArea for displaying detailed information about an order after it is assigned to this picker
     private Label laOrderDetailRootTitle;
-       // Label used as the title for the Order Detail root.
-       // Reminds the picker not to close the window if the order hasn't been collected by the customer.
+        // Label used as the title for the Order Detail root
+        // Reminds the picker not to close the window if the order hasn't been collected by the customer
 
+    // Starts the PickerView by creating the order map and order detail roots,
+    // setting up the scene, and displaying the window
     public void start(Stage window) {
         vbOrderMapRoot = createOrderMapRoot();
         vbOrderDetailRoot = createOrderDetailRoot();
@@ -58,6 +50,8 @@ public class PickerView  {
         });
     }
 
+    // Creates the root layout for displaying the order map, including a title label,
+    // a text area for the order map, and a button to pick the next order
     private VBox createOrderMapRoot() {
         Label laOrderMapRootTitle = new Label("Orders Waiting for Processing");
         laOrderMapRootTitle.setStyle(UIStyle.labelTitleStyle);
@@ -77,6 +71,8 @@ public class PickerView  {
         return vbOrdersListRoot;
     }
 
+    // Creates the root layout for displaying the order details, including a title label,
+    // a text area for the order details, and a button to mark the order as collected
     private VBox createOrderDetailRoot() {
         laOrderDetailRootTitle = new Label("Progressing Order Details");
         laOrderDetailRootTitle.setStyle(UIStyle.labelTitleStyle);
@@ -96,7 +92,7 @@ public class PickerView  {
         return vbOrderDetailsRoot;
     }
 
-
+    // Handles button click events for the "Pick Next Order" and "Customer Collected" buttons
     private void buttonClicked(ActionEvent event) {
         Button button = (Button) event.getSource();
         String btnText = button.getText();
@@ -113,6 +109,7 @@ public class PickerView  {
         }
     }
 
+    // Just updates the order map and order detail text areas with the provided text
     void update(String orderMapText, String orderDetailText) {
         taOrderMap.setText(orderMapText);
         taOrderDetail.setText(orderDetailText);
