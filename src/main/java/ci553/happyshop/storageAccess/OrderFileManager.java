@@ -12,40 +12,13 @@ import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-/**
- * This class manages creation, updating, and relocation of order files.
- * <p>
- * This class is used by the {@code OrderHub} class to manage file-based representation of orders.
- * Each order is stored as a text file in a state-specific folder (e.g., ordered, progressing, or collected).
- * </p>
- *
- * <p>
- * When a new order is created, a file (e.g.,12.txt) is generated and placed in the "ordered" folder.
- * The content of the file follows this structure:
- *  <pre>
- *  OrderId: 12
- *  State: Ordered
- *  OrderedDateTime: 2025-03-11 19:53:45
- *  ProgressingDateTime:
- *  CollectedDateTime:
- *  Items:
- *  0001 apples  x2 (£3.00)
- *  0002 TV      x1 (£999.99)
- *  Total price: £1002.99
- *  </pre>
- * </p>
- *
- * <p>
- * When the order state changes, this class updates the corresponding timestamp and moves the file to the appropriate folder.
- *  1. update state from Ordered to Progressing, (then move the file to progressing folder)
- *  2. update state from Progressing to Collected (then move the file to collected folder)
- * </p>
- */
-
-// Exception handling follows the same approach as DerbyRW.
+// This class manages creation, updating, and relocation of order files
+// It is used by OrderHub to manage file-based representation of orders
+// Each order is stored as a text file in a state-specific folder (ordered, progressing, collected)
+// Exception handling follows the same approach as DerbyRW
 public class OrderFileManager {
 
-    //Creates a new order file in the specified directory with the given content.
+    // This method creates a new order file in the specified directory with the given content
     public static void createOrderFile(Path dir, int orderId, String orderDetail) {
         String orderFileName = orderId +".txt";
         Path path = dir.resolve(orderFileName); // eg. orders/ordered/12.txt
@@ -66,17 +39,17 @@ public class OrderFileManager {
     }
 
     // Updates the order's state and corresponding timestamp, then moves the order file to the new state folder.
-    //Ordered state in orders/ordered
-    //Progressing state in orders/progressing
-    //Collected state in orders/collected
+    // Ordered state in orders/ordered
+    // Progressing state in orders/progressing
+    // Collected state in orders/collected
     public static boolean updateAndMoveOrderFile(int orderId, OrderState newState, Path sourceDir, Path targetDir)  {
         String orderFileName = orderId +".txt";
         Path sourcePath = sourceDir.resolve(orderFileName);
         Path targetPath = targetDir.resolve(orderFileName);
         if (Files.exists(sourcePath)) {
             try{
-                updateOrderStateAndTime(sourceDir,orderId,newState); //Edit the file to update order state and add time
-                if(!sourceDir.equals(targetDir)) //Move the file only if the source and destination are different
+                updateOrderStateAndTime(sourceDir,orderId,newState); // Edit the file to update order state and add time
+                if(!sourceDir.equals(targetDir)) // Move the file only if the source and destination are different
                     Files.move(sourcePath,targetPath);
                 return true;
             } catch (IOException e) {
@@ -89,11 +62,7 @@ public class OrderFileManager {
         }
     }
 
-    /**
-     * Updates the state and timestamp field inside the order file.
-     * This method creates a temporary file with the updated content and replaces
-     * the original file once updates are complete.
-     */
+    // This method updates the order's state and corresponding timestamp in the order file
     private static void updateOrderStateAndTime(Path sourceDir, int orderId, OrderState newState) throws IOException {
         String orderFileName = orderId +".txt";
         String tempFileName = orderId + "_temp.txt";
@@ -125,7 +94,7 @@ public class OrderFileManager {
         }
     }
 
-    //Reads the content of an order file as a single string.
+    // Reads the content of an order file as a single string
     public static String readOrderFile(Path dir, int orderId) {
         String orderFileName = orderId +".txt";
         Path path = dir.resolve(orderFileName);

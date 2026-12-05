@@ -21,24 +21,21 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
-/**
- * <p>{@code OrderHub} serves as the heart of the ordering system.
- * This class implements the Singleton pattern to ensure a single instance governs
- * all order-related logic across the system.</p>
- *
- * <p> It is the central coordinator responsible for managing all orders. It handles:
- *   Creating and tracking orders
- *   Maintaining and updating the internal order map, <OrderId, OrderState>
- *   Delegating file-related operations (e.g., updating state and moving files) to OrderFileManager class
- *   Loading orders in the "ordered" and "progressing" states from storage during system startup
- *
- * <p> OrderHub also follows the Observer pattern: it notifies registered observers such as OrderDashboard
- * and PickerModel whenever the order data changes, keeping the UI and business logic in sync.</p>
- *
- * <p>As the heart of the ordering system, OrderHub connects customers, pickers, and orderDashboards,
- * managementing logic into a unified workflow.</p>
- */
+// Serves as the heart of the ordering system
+// This class implements the Singleton pattern to ensure a single instance governs
+// all order-related logic across the system.</p>
 
+// It is the central coordinator responsible for managing all orders. It handles:
+// Creating and tracking orders
+// Maintaining and updating the internal order map, <OrderId, OrderState>
+// Delegating file-related operations (e.g., updating state and moving files) to OrderFileManager class
+// Loading orders in the "ordered" and "progressing" states from storage during system start up
+
+// OrderHub also follows the Observer pattern: it notifies registered observers such as OrderDashboard
+// and PickerModel whenever the order data changes, keeping the UI and business logic in sync.
+
+// As the heart of the ordering system, OrderHub connects customers, pickers, and orderDashboards,
+// integrating the logic into a unified workflow
 public class OrderHub  {
     private static OrderHub orderHub; //singleton instance
 
@@ -49,32 +46,31 @@ public class OrderHub  {
 
     // Three maps used for notifying observers (OrderDashboards and PickerModels)
     private TreeMap<Integer,OrderState> orderMap = new TreeMap<>();
-               // All active orders in the system.
-              // Collected orders are retained briefly ( 10 seconds after collection).
-             // This map is sent to all OrderDashboards for customer tracking.
+               // All active orders in the system
+               // Collected orders are retained briefly ( 10 seconds after collection)
+               // This map is sent to all OrderDashboards for customer tracking
     private TreeMap<Integer,OrderState> OrderedOrderMap = new TreeMap<>();
     private TreeMap<Integer,OrderState> progressingOrderMap = new TreeMap<>();
-    // These two maps are subsets of orderMap, filtered by state (as their names suggest).
-   // Together, they form the data sent to PickerModels.
+    // These two maps are subsets of orderMap, filtered by state (as their names suggest)
+    // Together, they form the data sent to PickerModels
 
-    /**
-     * Two Lists to hold all registered OrderDashboard and PickerModel observers.
-     * These observers are notified whenever the orderMap is updated,
-     * but each observer is only notified of the parts of the orderMap that are relevant to them.
-     * - OrderDashboards will be notified of the full orderMap, including all orders (ordered, progressing, collected),
-     *   but collected orders are shown for a limited time (10 seconds).
-     * - PickerModels will be notified only of orders in the "ordered" or "progressing" states, filtering out collected orders.
-     */
+    // Two Lists to hold all registered OrderDashboard and PickerModel observers
+    // These observers are notified whenever the orderMap is updated,
+    // but each observer is only notified of the parts of the orderMap that are relevant to them
+    // OrderDashboards will be notified of the full orderMap, including all orders (ordered, progressing, collected),
+    // but collected orders are shown for a limited time (10 seconds)
+    // PickerModels will be notified only of orders in the "ordered" or "progressing" states, filtering out collected orders
+
     private ArrayList<OrderDashboard> orderDashboardList = new ArrayList<>();
     private ArrayList<PickerModel> pickerModelList = new ArrayList<>();
     private ArrayList<Order> orderHistory = new ArrayList<>();
     // Adding a history list. Referenced from an ATM assignment
 
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
-    // used by removeCollectedOrder() method to Removes collected orders
-    // after they have been collected for 10 seconds.
+    // Used by removeCollectedOrder() method to Removes collected orders
+    // after they have been collected for 10 seconds
 
-    //Singleton pattern
+    // Singleton pattern
     private OrderHub() {}
     public static OrderHub getOrderHub() {
         if (orderHub == null)
@@ -82,45 +78,45 @@ public class OrderHub  {
             return orderHub;
     }
 
-    //Creates a new order using the provided list of products.
-    //and also notify PickerModels and orderDashboards
+    // Creates a new order using the provided list of products
+    // and also notify PickerModels and orderDashboards
     public Order newOrder(ArrayList<Product> trolley) {
-        int orderId = OrderCounter.generateOrderId(); //get unique orderId
+        int orderId = OrderCounter.generateOrderId(); // Get unique orderId
         String orderedDateTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        //make an Order Object: id, Ordered_state, orderedDateTime, and productsList(trolley)
+        // Make an Order Object: id, Ordered_state, orderedDateTime, and productsList(trolley)
         Order theOrder = new Order(orderId,OrderState.ORDERED,orderedDateTime,trolley);
 
         orderHistory.add(theOrder);
         // Save to our history list
 
-        //write order details to file for the orderId in orderedPath (ie. orders/ordered)
+        // Write order details to file for the orderId in orderedPath (E.g., orders/ordered)
         String orderDetail = theOrder.orderDetails();
         Path path = orderedPath;
         OrderFileManager.createOrderFile(path, orderId, orderDetail);
 
-        orderMap.put(orderId, theOrder.getState()); //add the order to orderMap,state is Ordered initially
-        notifyOrderDashboards(); //notify OrderDashboards
-        notifyPickerModels();//notify PickerModels
+        orderMap.put(orderId, theOrder.getState()); // Add the order to orderMap,state is Ordered initially
+        notifyOrderDashboards(); // Notify OrderDashboards
+        notifyPickerModels();// Notify PickerModels
         return theOrder;
     }
 
-    //Registers an OrderDashboard.
+    // Registers an OrderDashboard
     public void registerOrderDashboard(OrderDashboard orderDashboard){
         orderDashboardList.add(orderDashboard);
     }
-     //Notifies all registered observer_OrderDashboards of the latest orderMap.
+    // Notifies all registered observer_OrderDashboards of the latest orderMap
     public void notifyOrderDashboards(){
         for(OrderDashboard dashboard : orderDashboardList){
             dashboard.setOrderMap(orderMap);
         }
     }
 
-    //Registers a PickerModel.
+    // Registers a PickerModel
     public void registerPickerModel(PickerModel pickerModel){
         pickerModelList.add(pickerModel);
     }
 
-    //notify all pickers of the latest orderMap (only ordered and progressing states orders)
+    // Notify all pickers of the latest orderMap (only ordered and progressing states orders)
     public void notifyPickerModels(){
         TreeMap<Integer,OrderState> orderMapForPicker = new TreeMap<>();
         progressingOrderMap = filterOrdersByState(OrderState.PROGRESSING);
@@ -145,23 +141,21 @@ public class OrderHub  {
     }
 
 
-    // Called by PickerModel to request a state change for an order.
+    // Called by PickerModel to request a state change for an order
     // - Updates the order state
     // - Notifies all observers (OrderDashboards and PickerModels)
     // - Updates and relocates the corresponding order file
     // - If the order enters PROGRESSING state, sends order details to the requesting picker
     public void requestOrderStateChange(int orderId, OrderState newState, PickerModel requestingPicker) {
         if(orderMap.containsKey(orderId) && !orderMap.get(orderId).equals(newState)) {
-            //update order state and notify all observers
+            // Update order state and notify all observers
             orderMap.put(orderId, newState);
             notifyOrderDashboards();
             notifyPickerModels();
 
-            applyOrderStateTransition(orderId,newState); //Updates and relocates the corresponding order file
+            applyOrderStateTransition(orderId,newState); // Updates and relocates the corresponding order file
 
             // Read order detail and send only to the requesting picker
-            // (read AFTER the file has been updated and moved to progressingPath)
-            // (applyOrderStateTransition ensures the file is updated and in the correct location)
            if(newState==OrderState.PROGRESSING){
                // File already moved at this point
                String orderDetail = OrderFileManager.readOrderFile(progressingPath,orderId);
@@ -172,7 +166,7 @@ public class OrderHub  {
                requestingPicker.setOrderDetail(orderDetail);
            } else if(newState==OrderState.COLLECTED){
                removeCollectedOrder(orderId); //Scheduled removal
-               requestingPicker.setOrderDetail(""); //Clear detail when order is completed
+               requestingPicker.setOrderDetail(""); // Clear detail when order is completed
            }
         }
     }
@@ -191,19 +185,17 @@ public class OrderHub  {
         }
     }
 
-    /**
-     * Removes collected orders from the system after they have been collected for 10 seconds.
-     *
-     * This ensures that collected orders are cleared from the active order pool and are no longer displayed
-     * by the OrderDashboard after the brief period. This keeps the system focused on orders in the
-     * "ordered" and "progressing" states.
-     * The 10-second delay gives enough time for any final updates, and providing a short window for review of completed orders.
-     */
+    // Removes collected orders from the system after they have been collected for 10 seconds
+    // This ensures that collected orders are cleared from the active order pool and are no longer displayed
+    // by the OrderDashboard after the brief period. This keeps the system focused on orders in the
+    // "ordered" and "progressing" states
+    // The 10-second delay gives enough time for any final updates, and providing a short window for review of completed orders
+
     private void removeCollectedOrder(int orderId) {
         if (orderMap.containsKey(orderId)) {
             // Schedule removal after a few seconds
             scheduler.schedule(() -> {
-                orderMap.remove(orderId); //remove collected order
+                orderMap.remove(orderId); // Remove collected order
                 System.out.println("Order " + orderId + " removed from OrdersMap and Dashboards.");
                 notifyOrderDashboards();
             }, 10, TimeUnit.SECONDS );
@@ -212,7 +204,7 @@ public class OrderHub  {
 
 
 
-    //Initializes the internal order map by loading the uncollected orders from the file system.
+    // Initialises the internal order map by loading the uncollected orders from the file system
     // Called during system startup by the Main class.
     public void initializeOrderMap(){
         ArrayList<Integer> orderedIds = orderIdsLoader(orderedPath);
@@ -233,8 +225,8 @@ public class OrderHub  {
         System.out.println( orderedIds.size() + " Ordered orders, " +progressingIds.size() + " Progressing orders " );
     }
 
-    // Loads a list of order IDs from the specified directory.
-    // Used internally by initializeOrderMap().
+    // Loads a list of order IDs from the specified directory
+    // Used internally by initializeOrderMap()
     private ArrayList<Integer> orderIdsLoader(Path dir) {
         ArrayList<Integer> orderIds = new ArrayList<>();
 

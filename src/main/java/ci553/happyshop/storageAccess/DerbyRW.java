@@ -7,48 +7,34 @@ import java.util.ArrayList;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
-/*
- * Exception handling note:
- * This class is part of the main application workflow and is called by other components.
- *
- * Exceptions are handled locally using try–catch blocks to prevent
- * database/file exceptions from propagating to higher-level classes.
- * This keeps the public API cleaner and avoids spreading exception
- * handling responsibilities across the system.
- *
- * Other file access classes (e.g., ImageFileManager, OrderFileManager, OrderCounter)
- * follow the same exception handling approach as this class: exceptions
- * are handled locally rather than propagated to callers.
- */
+// This class is part of the main application workflow and is called by other components
 
-/** ProductTable definition
- * "CREATE TABLE ProductTable(" +
- *         "productID CHAR(4) PRIMARY KEY," +
- *         "description VARCHAR(100)," +
- *         "unitPrice DOUBLE," +
- *         "image VARCHAR(100)," +
- *         "inStock INT," +
- *         "CHECK (inStock >= 0)" +
- *           ")",
- */
+// Exceptions are handled locally using try–catch blocks to prevent
+// database/file exceptions from propagating to higher-level classes
+// This keeps the public API cleaner and avoids spreading exception
+// handling responsibilities across the system
 
+// Other file access classes (e.g., ImageFileManager, OrderFileManager, OrderCounter)
+// follow the same exception handling approach as this class: exceptions
+// are handled locally rather than propagated to callers
 public class DerbyRW implements DatabaseRW {
     private static String dbURL = DatabaseRWCreator.dbURL; // Shared by all instances
 
     @Override
-    // Searches for products using a query string.
-    // First attempts to find a product by exact ID match.
-    // If no match is found, performs a keyword search on the product description.
-    // Currently used by warehouseModel.
+    // Searches for products using a query string
+    // First attempts to find a product by exact ID match
+    // If no match is found, performs a keyword search on the product description
+    // Currently used by warehouseModel
     // Try to use this method to upgrade customer client so that user can search by id or keyword
     public ArrayList<Product> searchProducts(String query) {
         ArrayList<Product> products = new ArrayList<>();
 
-        // searching by ID at first
+        // Searching by ID at first
         Product product = searchProductById(query);
         if (product != null) {
             products.add(product);
-        } else { // If no products found by ID, searching by keyword (part of the product description)
+        // If no products found by ID, searching by keyword (part of the product description)
+        } else {
             products = searchProductByKeyword(query);
         }
 
@@ -60,7 +46,7 @@ public class DerbyRW implements DatabaseRW {
     }
 
     @Override
-    // Searches for product using unique id, returns a product or null if none found.
+    // Searches for product using unique id, returns a product or null if none found
     public Product searchProductById(String id) {
         Product product = null;
         String query = "SELECT * FROM ProductTable WHERE productID = ?";
@@ -101,7 +87,7 @@ public class DerbyRW implements DatabaseRW {
                 while (rs.next()) {
                     Product product = mapRowToProduct(rs);
                     productList.add(product);// Add all matching products to list
-                    printProduct(product); //Optional printing for debugging purposes
+                    printProduct(product); // Optional printing for debugging purposes
                 }
 
                 if (productList.isEmpty()) {
@@ -113,9 +99,11 @@ public class DerbyRW implements DatabaseRW {
             System.out.println("Database query error, search by name: " + keyword + " " + e.getMessage());
         }
 
-        return productList; // could be empty if no matches
+        return productList; // Could be empty if no matches
     }
 
+    // This method attempts to purchase (reduce stocks of) the given list of products
+    // If all requested quantities are available, stocks are reduced and an empty list is returned
     @Override
     public ArrayList<Product> purchaseStocks(ArrayList<Product> proList)  {
 
@@ -155,11 +143,11 @@ public class DerbyRW implements DatabaseRW {
                                 System.out.println("After change: " + newStock);
                                 System.out.println("Update successful for Product ID: " + product.getProductId());
                             } else {
-                                // Update the product stock to the latest value from the database.
+                                // Update the product stock to the latest value from the database
                                 // The stock may have changed while the customer was shopping
-                                // (e.g. reduced by other customers' purchases or warehouse updates).
+                                // (e.g. reduced by other customers' purchases or warehouse updates)
                                 // This ensures the customer sees the correct available quantity at checkout,
-                                // instead of an outdated value stored in memory.
+                                // instead of an outdated value stored in memory
                                 product.setStockQuantity(currentStock);
                                 insufficientProducts.add(product);
                                 allSufficient = false; // Mark that there's at least one insufficient product
@@ -168,8 +156,8 @@ public class DerbyRW implements DatabaseRW {
                             System.out.println("--------------------------------");
                         }else{
                             // The product was added to the trolley earlier, but has since been deleted
-                            // from the warehouse (database) during the customer's shopping process.
-                            // Therefore, it is treated as insufficient at checkout.
+                            // from the warehouse (database) during the customer's shopping process
+                            // Therefore, it is treated as insufficient at checkout
                             product.setStockQuantity(0);
                             insufficientProducts.add(product);
                             allSufficient = false;
@@ -201,9 +189,9 @@ public class DerbyRW implements DatabaseRW {
 
 
     // Warehouse edits an existing product identified by ID:
-    // - Updates product attributes (description, price, image).
-    // - Adjusts stock by a relative amount (e.g., 10, +10, -5, or 0).
-    //  (see interface for design note).
+    // - Updates product attributes (description, price, image)
+    // - Adjusts stock by a relative amount (e.g., 10, +10, -5, or 0)
+    //  (see interface for design note)
     public DbOperationResult updateProduct(String id, String des, double price, String imageName, int stockChangeBy) {
         String selectSql = "SELECT * FROM ProductTable WHERE productID = ?";
         String updateSql = "UPDATE ProductTable SET " +
@@ -227,7 +215,7 @@ public class DerbyRW implements DatabaseRW {
                 }
             }
 
-            //update
+            // Update
             updateStmt.setString(1, des);
             updateStmt.setDouble(2, price);
             updateStmt.setString(3, imageName);
@@ -260,8 +248,9 @@ public class DerbyRW implements DatabaseRW {
         }
     }
 
+    // This method deletes a product from the database based on its ID
+    // Warehouse deletes an existing product
     @Override
-    //warehouse deletes an existing product
     public boolean deleteProduct(String proId)  {
         String selectSql = "SELECT * FROM ProductTable WHERE productID = ?";
         String deleteSql = "DELETE FROM ProductTable WHERE productID = ?";
@@ -281,11 +270,11 @@ public class DerbyRW implements DatabaseRW {
                     System.out.println("Product not found: " + proId);
                     return false;
                     // The product no longer exists due to a concurrent deletion
-                    // by another warehouse staff member.
+                    // by another warehouse staff member
                 }
             }
 
-            // delete from database
+            // Delete from database
             deleteStmt.setString(1, proId);
             deleteStmt.executeUpdate();
             System.out.println("Product " + proId + " deleted from database.");
@@ -298,8 +287,8 @@ public class DerbyRW implements DatabaseRW {
 
 
     @Override
-    //   /images/0001.jpg
-    //warehouse adds a new product to database
+    // /images/0001.jpg
+    // Warehouse adds a new product to database
     public boolean insertNewProduct(String id, String des, double price, String image, int stock) {
 
         String insertSql = "INSERT INTO ProductTable VALUES(?, ?, ?, ?, ?)";
@@ -328,7 +317,7 @@ public class DerbyRW implements DatabaseRW {
         }
     }
     @Override
-    //Checks whether a product exists for the given ID.
+    // Checks whether a product exists for the given ID
     public boolean productExists(String productId) {
         String query = "SELECT COUNT(*) FROM ProductTable WHERE productID = ?";
         //COUNT: the count of records that match the given ID.
@@ -338,7 +327,7 @@ public class DerbyRW implements DatabaseRW {
 
             stmt.setString(1, productId);
 
-            // the rs is the COUNT(*) result (a single number): how many records that match the given productId.
+            // The rs is the COUNT(*) result (a single number): how many records that match the given productId.
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) { // Move cursor to the first (and only) row
                     int count = rs.getInt(1); // Get the first column value (the count)
@@ -350,17 +339,12 @@ public class DerbyRW implements DatabaseRW {
             System.out.println("Database query product ID error");
         }
 
-        return false; // fallback (unlikely)
+        return false; // Fallback (unlikely)
     }
 
-    /*
-     * ----Maps a database record to a Product object----
-     * ----Exception handling note:----
-     * This is a private helper method used only within this class.
-     * It declares exceptions using 'throws' and relies on its caller to
-     * handle them. This avoids duplicated try–catch blocks and keeps the
-     * helper focused on its core responsibility.
-     */
+    // This method maps a ResultSet row to a Product object
+    // It is a private helper method used only within this class
+    // It declares exceptions using 'throws' and relies on its caller to handle them
     private Product mapRowToProduct(ResultSet rs) throws SQLException {
         String productId = rs.getString("productID");
         String description = rs.getString("description");
@@ -371,7 +355,7 @@ public class DerbyRW implements DatabaseRW {
         return new Product(productId, description, imagePath, unitPrice, inStock);
     }
 
-    // Prints product details.
+    // Prints product details
     private void printProduct(Product product) {
         System.out.println("Product ID: " + product.getProductId());
         System.out.println("Description: " + product.getProductDescription());
